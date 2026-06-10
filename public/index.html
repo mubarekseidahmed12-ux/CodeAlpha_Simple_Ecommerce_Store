@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeAlpha የገበያ አዳራሽ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <nav class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide">Muba Tech Shop</h1>
+            <div class="flex items-center space-x-6">
+                <a href="#" class="hover:underline text-sm font-semibold">ዋና ገጽ</a>
+                
+                <div id="auth-nav-container" class="flex items-center space-x-3">
+                    <button onclick="toggleAuthModal()" id="auth-nav-btn" class="bg-blue-700 hover:bg-blue-800 px-3 py-1.5 rounded text-sm font-semibold transition shadow">
+                        🔐 ግባ
+                    </button>
+                </div>
+                
+                <div class="relative cursor-pointer flex items-center space-x-1" onclick="toggleCartModal()">
+                    <span class="text-xl">🛒</span>
+                    <span class="text-sm font-semibold hidden sm:inline">ካርት</span>
+                    <span id="cart-count" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto my-8 px-4">
+        <h2 class="text-3xl font-semibold text-gray-800 mb-6 text-center">ለእናንተ የቀረቡ ምርጥ ዕቃዎች</h2>
+        
+        <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <p class="text-center col-span-full text-gray-500">ዕቃዎች በመጫን ላይ ናቸው...</p>
+        </div>
+    </main>
+
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md m-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-xl font-bold text-gray-800">የመረጧቸው ዕቃዎች (Your Cart)</h3>
+                <button onclick="toggleCartModal()" class="text-gray-500 hover:text-red-500 text-2xl">&times;</button>
+            </div>
+            <div id="cart-items" class="my-4 max-h-60 overflow-y-auto space-y-3">
+            </div>
+            <div class="border-t pt-3 flex justify-between items-center font-bold text-lg">
+                <span>ጠቅላላ ዋጋ:</span>
+                <span id="cart-total">0 ብር</span>
+            </div>
+            <button onclick="processOrder()" class="w-full bg-green-500 text-white py-2 rounded-lg mt-4 font-semibold hover:bg-green-600 transition">ትዕዛዝ አስተላልፍ (Checkout)</button>
+        </div>
+    </div>
+
+    <div id="product-details-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg m-4 flex flex-col md:flex-row gap-4">
+            <div class="w-full md:w-1/2">
+                <img id="detail-img" src="" alt="" class="w-full h-48 md:h-full object-cover rounded">
+            </div>
+            <div class="w-full md:w-1/2 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 id="detail-name" class="text-2xl font-bold text-gray-800"></h3>
+                        <button onclick="toggleDetailsModal()" class="text-gray-500 hover:text-red-500 text-2xl leading-none">&times;</button>
+                    </div>
+                    <p id="detail-desc" class="text-gray-600 text-sm mb-4"></p>
+                    <div class="mb-4">
+                        <h4 class="font-semibold text-gray-800 text-sm mb-1">ቁልፍ መግለጫዎች (Specifications):</h4>
+                        <ul id="detail-specs" class="list-disc list-inside text-gray-600 text-xs space-y-1 bg-gray-50 p-2 rounded">
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-4 border-t pt-3">
+                    <span id="detail-price" class="text-xl font-bold text-blue-600"></span>
+                    <button id="detail-add-btn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition font-semibold text-sm">
+                        ወደ ካርት ጨምር
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm m-4">
+            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                <h3 id="auth-title" class="text-xl font-bold text-gray-800">ወደ አካውንትዎ ይግቡ</h3>
+                <button onclick="toggleAuthModal()" class="text-gray-500 hover:text-red-500 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-semibold mb-1">ኢሜይል (Email):</label>
+                    <input type="email" id="auth-email" required class="w-full p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-semibold mb-1">የይለፍ ቃል (Password):</label>
+                    <input type="password" id="auth-password" required class="w-full p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 transition text-sm">
+                    ገባ
+                </button>
+            </form>
+            
+            <p class="text-xs text-center text-gray-500 mt-4">
+                አካውንት የለዎትም? 
+                <button onclick="switchAuthMode()" id="auth-switch-btn" class="text-blue-600 font-bold hover:underline">ተመዝገብ</button>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let isLoginMode = true;
+
+        // ገጹ መጀመሪያ ሲከፈት የሚሰሩ ነገሮች
+        window.onload = function() {
+            fetchProducts();
+            updateAuthUI();
+        };
+
+        // 1. ዕቃዎችን ከባክአንድ አምጥቶ ማሳየት
+        async function fetchProducts() {
+            try {
+                const response = await fetch('/api/products');
+                const products = await response.json();
+                
+                const container = document.getElementById('products-container');
+                container.innerHTML = ''; 
+
+                products.forEach(product => {
+                    const productCard = `
+                        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition" onclick="showProductDetails(${product.id})">
+                            <div class="p-4">
+                                <h3 class="text-xl font-bold text-gray-800 mb-2 cursor-pointer hover:text-blue-600" onclick="showProductDetails(${product.id})">${product.name}</h3>
+                                <p class="text-gray-600 text-sm mb-4 line-clamp-2">${product.description}</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-lg font-bold text-blue-600">${product.price.toLocaleString()} ብር</span>
+                                    <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})" 
+                                            class="bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition text-sm font-semibold">
+                                        ወደ ካርት ጨምር
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += productCard;
+                });
+            } catch (error) {
+                console.error("ዕቃዎችን መጫን አልተቻለም:", error);
+            }
+        }
+
+        // 2. ዕቃዎችን ወደ ካርት መጨመር
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        // 3. የካርት ገጽታን ማደስ
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+
+            const cartItemsContainer = document.getElementById('cart-items');
+            cartItemsContainer.innerHTML = '';
+            
+            let totalAmount = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center">ካርትዎ ባዶ ነው!</p>';
+            } else {
+                cart.forEach(item => {
+                    totalAmount += item.price * item.quantity;
+                    cartItemsContainer.innerHTML += `
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                <p class="text-sm text-gray-500">${item.price.toLocaleString()} ብር x ${item.quantity}</p>
+                            </div>
+                            <span class="font-bold text-gray-700">${(item.price * item.quantity).toLocaleString()} ብር</span>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('cart-total').innerText = totalAmount.toLocaleString() + " ብር";
+        }
+
+        // 4. የካርት ፖፕአፕ መክፈቻና መዝጊያ
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) modal.classList.add('flex');
+        }
+
+        // 5. 🔴 የአንድን ዕቃ ዝርዝር መረጃ (Specs) አስተካክሎ ማሳየት
+        async function showProductDetails(id) {
+            try {
+                const response = await fetch(`/api/products/${id}`);
+                const product = await response.json();
+
+                document.getElementById('detail-img').src = product.image;
+                document.getElementById('detail-img').alt = product.name;
+                document.getElementById('detail-name').innerText = product.name;
+                document.getElementById('detail-desc').innerText = product.description;
+                document.getElementById('detail-price').innerText = product.price.toLocaleString() + " ብር";
+
+                const specsContainer = document.getElementById('detail-specs');
+                specsContainer.innerHTML = ''; 
+
+                // ከዳታቤዝ የመጣውን የ Specs String ወደ Array መቀየር
+                let specsArray = [];
+                if (product.specs) {
+                    try {
+                        specsArray = typeof product.specs === 'string' ? JSON.parse(product.specs) : product.specs;
+                    } catch (e) {
+                        specsArray = [];
+                    }
+                }
+
+                if(specsArray && specsArray.length > 0) {
+                    specsArray.forEach(spec => {
+                        specsContainer.innerHTML += `<li>${spec}</li>`;
+                    });
+                } else {
+                    specsContainer.innerHTML = '<li>ምንም ተጨማሪ መግለጫ አልተገኘም</li>';
+                }
+
+                const addBtn = document.getElementById('detail-add-btn');
+                addBtn.onclick = function() {
+                    addToCart(product.id, product.name, product.price);
+                    toggleDetailsModal();
+                };
+
+                toggleDetailsModal();
+            } catch (error) {
+                console.error("የዕቃውን ዝርዝር መጫን አልተቻለም:", error);
+            }
+        }
+
+        function toggleDetailsModal() {
+            const modal = document.getElementById('product-details-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) modal.classList.add('flex');
+        }
+
+        function toggleAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) modal.classList.add('flex');
+        }
+
+        function switchAuthMode() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('auth-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const switchBtn = document.getElementById('auth-switch-btn');
+            
+            if (isLoginMode) {
+                title.innerText = "ወደ አካውንትዎ ይግቡ";
+                submitBtn.innerText = "ግባ";
+                switchBtn.innerText = "ተመዝገብ";
+            } else {
+                title.innerText = "አዲስ አካውንት ይፍጠሩ";
+                submitBtn.innerText = "ተመዝገብ";
+                switchBtn.innerText = "ግባ";
+            }
+        }
+
+        // 6. 🔴 የሎጊን እና ምዝገባ ትክክለኛ ማስተካከያ
+        async function handleAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const endpoint = isLoginMode ? '/api/login' : '/api/register';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    if (isLoginMode) {
+                        alert("በተሳካ ሁኔታ ገብተዋል! 🚀");
+                        localStorage.setItem('loggedInUser', email); // የገባውን ሰው መመዝገብ
+                        updateAuthUI();
+                        toggleAuthModal();
+                    } else {
+                        alert(`${data.message} አሁን መግባት ይችላሉ።`);
+                        switchAuthMode(); 
+                    }
+                } else {
+                    alert(data.message || "የሆነ ስህተት ተከስቷል!");
+                }
+            } catch (error) {
+                console.error("የአውቴንቲኬሽን ስህተት:", error);
+                alert("ከሰርቨር ጋር መገናኘት አልተቻለም!");
+            }
+        }
+
+        // 7. 🔴 ከገባ በኋላ የላይኛውን Navbar መቀየር እና የLogout አደራጃጀት
+        function updateAuthUI() {
+            const email = localStorage.getItem('loggedInUser');
+            const container = document.getElementById('auth-nav-container');
+
+            if (email) {
+                container.innerHTML = `
+                    <span class="text-sm bg-blue-800 px-2 py-1 rounded max-w-[150px] truncate">👤 ${email}</span>
+                    <button onclick="logoutUser()" class="bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded text-sm font-semibold transition shadow">
+                        ውጣ
+                    </button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="toggleAuthModal()" id="auth-nav-btn" class="bg-blue-700 hover:bg-blue-800 px-3 py-1.5 rounded text-sm font-semibold transition shadow">
+                        🔐 ግባ
+                    </button>
+                `;
+            }
+        }
+
+        // 🔴 Logout ፈንክሽን
+        function logoutUser() {
+            localStorage.removeItem('loggedInUser');
+            alert("በተሳካ ሁኔታ ወጥተዋል!");
+            window.location.reload();
+        }
+
+        // 8. 🛒 ቼክአውት (Checkout) - ትዕዛዝ ወደ ዳታቤዝ መላክ
+        async function processOrder() {
+            const email = localStorage.getItem('loggedInUser');
+            if (!email) {
+                alert("ትዕዛዝ ለመፈጸም እባክዎ መጀመሪያ ወደ አካውንትዎ ይግቡ!");
+                toggleCartModal();
+                toggleAuthModal();
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert("እባክዎ መጀመሪያ ዕቃ ወደ ካርት ይጨምሩ!");
+                return;
+            }
+
+            // የካርት እቃዎችን ወደ ሰርቨሩ በሚስማማ መልክ ማስተካከል
+            const cartItems = cart.map(item => ({ name: item.name, price: item.price }));
+
+            try {
+                const response = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, cartItems: cartItems })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    alert(data.message); // "ትዕዛዝዎ በተሳካ ሁኔታ ተመዝግቧል!"
+                    cart = [];
+                    updateCartUI();
+                    toggleCartModal();
+                } else {
+                    alert(data.message || "ትዕዛዝ ማስፈጸም አልተቻለም!");
+                }
+            } catch (error) {
+                console.error("የቼክአውት ስህተት:", error);
+                alert("ትዕዛዝ ማስተላለፍ አልተቻለም። ሰርቨር ችግር!");
+            }
+        }
+        function checkoutCart() {
+    // 1. የገባውን ተጠቃሚ ኢሜይል ማግኘት (ከሎጊን በኋላ ሴቭ የተደረገውን)
+    // ማስታወሻ፦ ሎጊን ስታደርግ የላይኛውን ኢሜይል localStorage ወይም variable ላይ መያዝህን አረጋግጥ
+    const userEmail = currentUserEmail; 
+
+    if (!userEmail) {
+        alert("ትዕዛዝ ለመፈጸም እባክዎ መጀመሪያ ይግቡ!");
+        return;
+    }
+
+    if (cart.length === 0) {
+        alert("ካርትዎ ባዶ ነው!");
+        return;
+    }
+
+    // 2. መረጃውን ወደ ባክአንድ ሰርቨር መላክ
+    fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email: userEmail,
+            cartItems: cart // ካርትህ ውስጥ ያሉ የዕቃዎች ዝርዝር Array
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message); // "ትዕዛዝዎ በተሳካ ሁኔታ ተመዝግቧል!" የሚል መልዕክት ያሳያል
+            cart = []; // ካርቱን ባዶ ማድረግ
+            updateCartUI(); // የካርት ቁጥርን 0 ማድረግ
+        } else {
+            alert("ስህተት፦ " + data.message);
+        }
+    })
+    .catch(error => {
+        console.error("Checkout ስህተት:", error);
+        alert("ትዕዛዝ ማጠናቀቅ አልተቻለም!");
+    });
+}
+    </script>
+</body>
+</html>
